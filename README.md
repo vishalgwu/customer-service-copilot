@@ -47,6 +47,8 @@ Customer UUID, case UUID, original payment ID, durable refund-intent UUID and at
 
 ## Read the design
 
+Start with the [master plan and documentation index](docs/index.md) for the complete workflow, goals, status and prioritized delivery sequence.
+
 | Document | Purpose |
 |---|---|
 | [Architecture and contracts](docs/architecture.md) | Boundaries, evidence schema, state, routing and decisions |
