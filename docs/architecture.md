@@ -1,0 +1,51 @@
+# Architecture and typed contracts
+
+## Evidence pipeline
+
+Authorize tenant and role before any lookup, including cache reads. Resolve a customer UUID through a separately protected identity mapping service; UUIDs are pseudonymous identifiers, not anonymity or authorization. Parameterized SQL computes settled/refunded totals in integer minor units grouped by currency and provider transaction IDs. Never infer duplication from equal amounts alone. Filter logs by authorized identifiers and bounded time windows; collapse repeated events while retaining counts and original references. Retrieve versioned policy passages and source spans from notes. Notes cannot override provider facts or approved policies.
+
+Normalize time zones to UTC while preserving original event time, ingestion time, source version and status vocabulary. Deduplicate by source event ID and stable transaction identity, not by textual similarity. Preserve conflicting records rather than silently selecting the newest. Apply source-specific freshness limits: proposed 60 seconds for action-critical payment status and 24 hours for reviewed policies, subject to business validation. Re-fetch payment status immediately before execution.
+
+Illustrative evidence envelope (contract proposal):
+
+```json
+{
+  "schema_version": "1",
+  "case_id": "synthetic-case-001",
+  "tenant_id": "synthetic-tenant",
+  "customer_uuid": "00000000-0000-4000-8000-000000000001",
+  "source": "payment_api",
+  "record_id": "synthetic-charge-2",
+  "observed_at": "2026-12-16T12:00:00Z",
+  "event_at": "2026-12-16T11:59:00Z",
+  "status": "settled",
+  "amount_minor": 2500,
+  "currency": "USD",
+  "source_version": "fixture-v1",
+  "content_hash": "computed-at-ingestion",
+  "provenance_ref": "restricted-evidence-reference",
+  "freshness": "fresh"
+}
+```
+
+MCP can expose typed capabilities such as `read_payment(authorized_scope, transaction_id)`, `aggregate_transactions(authorized_scope, window)`, `read_events(authorized_scope, correlation_id, window)` and `search_policy(authorized_scope, query, version)`. Runtime schema validation rejects unknown fields, excessive windows and oversized responses. The server derives scope from authenticated claims rather than trusting model-supplied tenant IDs. MCP contracts improve interoperability; they are not a security boundary. Credentials and authorization live in trusted services.
+
+The agent returns a constrained diagnosis enum, evidence IDs, unresolved questions and optional proposed action. Validate every cited ID against retrieved, authorized records. Schema validity does not establish factual correctness. A separate validator checks amounts, currency, settlement relationships, freshness and policy version. Unsupported claims trigger revision within budget or escalation.
+
+## Routing and bounded investigation
+
+Use a small model for intent classification and a stronger model for ambiguous synthesis. Compare routing against a single stronger-model baseline using identical held-out cases, safety constraints, latency and cost. Low-confidence classification escalates to stronger synthesis only within the approved privacy and capability envelope. Model/provider failure produces a deterministic partial-evidence response or human escalation; it never enables an unreviewed model or weaker action controls.
+
+Initial proposed caps: four investigation steps, eight total read calls, 30 seconds investigation wall time, 12,000 input tokens, 2,000 output tokens and USD 0.10 per case. These are tunable targets requiring provider measurement. Tool selection is allowlisted per workflow stage; the investigation agent has no payment write tool. Independent readers are ordinary parallel tasks, not separate agents.
+
+## State and cache distinctions
+
+Session state holds operator interaction and expires with the session. Durable workflow state stores stage, evidence references, versioned decisions, approvals, action ledger and reconciliation progress across worker crashes. Bounded model context contains only the selected minimized evidence and current question. A model KV cache accelerates token processing and is neither business memory nor an audit ledger. Application caches hold scoped source results with tenant-aware keys, TTLs and invalidation; payment write decisions require fresh reads regardless of cache hits. No cache may cross tenant or role boundaries.
+
+## Architecture decisions
+
+1. Fixed DAG plus one bounded agent: reproducible controls with flexibility only where next-step choice depends on evidence. Revisit only if measured case complexity justifies more orchestration.
+2. SQL/code before model: exact totals and compact evidence improve correctness and reduce context cost; retain provenance so compression remains inspectable.
+3. Durable workflow and action ledger: operational overhead is justified by refunds surviving crashes and ambiguous network outcomes.
+4. Human approval first: slower handling buys a reviewed action boundary while evidence quality and policy coverage are established.
+5. Mock payment provider first: failure injection is repeatable and cannot move real funds. Production credentials remain outside the repository.

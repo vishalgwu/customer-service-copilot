@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+secrets/
+raw-data/
+*.pdf
+__pycache__/
+work/
