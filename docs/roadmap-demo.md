@@ -6,11 +6,16 @@ Implemented: original project documentation and architecture diagrams only. Plan
 
 ## Milestones
 
+Prioritize the milestones in order below, starting with one connector per source (SQL Server, payment API, VM logs and policy PDFs/runbooks) and one company's policy. Add connectors or optional pgvector only against demonstrated retrieval needs; the plan evolves with reviewed requirements. No full application is implemented in this documentation turn.
+
 1. **Contracts and fixtures:** approve payment semantics, evidence envelope, policy decisions and threat model; produce reviewed synthetic dataset with frozen split. Acceptance: every required scenario family has labels and evidence, no private data.
+   Define policy applicability/effective dates, exclusions, approval roles and exception authority; dual-review executable rules. Preserve PDF hash/version/page references and OCR provenance.
 2. **Deterministic backbone:** build API, authorized parallel readers, normalization, policy engine and durable state using mocks. Acceptance: exact arithmetic, isolation, missing-source and restart tests pass without a model.
 3. **Bounded reasoning:** classification routing, minimized context, single investigation agent and grounded response validation. Acceptance: trajectory caps enforced and routed model compared with stronger-model baseline.
 4. **Action gateway:** exact approval, stable intents, concurrency controls, provider simulation and reconciliation. Acceptance: success-then-timeout, duplicate worker and stale approval tests produce at most the intended effect in the simulator.
+   Implement explicit pending/uncertain lifecycle, provider second approval only where verified available, signed durable webhook inbox, polling/backfill and DLQ ownership. Verify API-version/key-expiry behavior and revocable execution identities.
 5. **Evaluation and operations:** CI gates, reproducible containers, replay, telemetry, deletion jobs and rollback drill. Acceptance: versioned report includes counts, uncertainty, costs and failure slices.
+   Deliver writes-disabled policy simulator with changed eligibility/escalation, expected exposure/workload, dual-review publication and rollback. Validate proposed latency/model-budget targets separately from bank settlement and infrastructure cost.
 6. **Staged pilot:** shadow, copilot and narrowly scoped autonomy only after reviewed promotion gates. Acceptance: named operational owners and explicit authorization for live integration.
 
 ## Planned demo script

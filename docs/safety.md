@@ -12,7 +12,9 @@ Distinguish tenant-scoped customer UUID (protected identity mapping), case UUID 
 
 Approval binds approver identity, exact charge, amount, currency, destination, policy version, evidence digest and expiry. Any material change invalidates approval. The gateway rechecks authority, balance, freshness, policy, approval and intent state immediately before execution. Only the gateway holds write credentials. Approval is not blanket permission for future model-generated actions.
 
-Persist provider operation IDs and transition through proposed, approved, executing, outcome_unknown, succeeded, rejected or escalated. On timeout after a potential success, mark outcome_unknown; query provider status by idempotency key/operation ID and reconcile webhook events before any retry. If the provider cannot establish the outcome, hold and escalate. UUIDs and retries alone do not guarantee exactly-once execution. Provider idempotency windows, webhook delays and external/manual refunds remain explicit residual risks.
+Persist provider operation IDs and use the [canonical lifecycle and reconciliation protocol](policy-provider.md): awaiting_approval, approved, submitting, submitted, pending, succeeded, failed, uncertain and authorized canceled/expired states. On timeout after potential success, mark uncertain and reconcile before retry. Submitted is not bank credited. Keep the app ledger beyond provider key expiry. UUIDs and retries alone do not guarantee exactly-once execution; provider semantics and external/manual refunds remain residual risks.
+
+Company-approved eligibility rules are distinct from the pre-agent threshold. Missing/ambiguous policy escalates. Revalidate applicable policy changes while approval is pending. Provider-side review, where supported and verified, supplements application approval; denial/expiry blocks execution. See the consolidated specification for policy poisoning defenses, revocable credentials and raw-payload webhook verification.
 
 ## Failure matrix
 

@@ -2,6 +2,39 @@
 
 ## Evidence pipeline
 
+### Source map and extensible pilot
+
+The first pilot uses one connector per source and one company's reviewed policy. The blueprint is extensible as needs emerge; it is not a promise that the design is final forever. “PJ vectors” is ambiguous: PostgreSQL pgvector is a proposed interpretation and optional retrieval technology, pending clarification.
+
+| Source | Processing and restricted storage | Retrieval / authority |
+|---|---|---|
+| SQL Server transactions | Read-only parameterized vetted queries; deterministic aggregates; normalized evidence snapshot | Authoritative transaction amounts/relationships within the source's remit; tenant filters before reads |
+| Payment API | Trusted structured payment/ownership/status records; restricted snapshots and provider references | Authoritative provider lifecycle; fresh checks for gate/execution |
+| VM service/event logs | Bounded identifier/time-window reads, deduplication, sanitized evidence | Diagnostic event provenance; never independent money authority |
+| Policy PDFs | Preserve original/version/hash and page provenance in restricted storage; extraction/OCR if scanned; review extracted rules | Approved structured versioned rules govern decisions; original page citations explain provenance |
+| Runbooks/support notes | Redact, chunk, retain source spans/version; treat text as untrusted | Supporting context, never executable policy |
+| Optional PostgreSQL pgvector | Redacted policy/runbook chunks and embeddings with tenant/version/effective-date metadata | Semantic candidate retrieval plus citations; authoritative applicability still checked deterministically |
+
+```mermaid
+flowchart LR
+    SQL[SQL Server] --> AGG[Vetted queries / aggregates]
+    API[Payment API] --> FACT[Trusted payment facts]
+    VM[VM logs] --> LOG[Bounded filtered events]
+    PDF[Versioned policy PDFs] --> OCR[Extract / OCR with page provenance]
+    OCR --> REVIEW[Policy owner review / executable rules]
+    OCR --> CHUNK[Redacted cited chunks]
+    NOTES[Runbooks / notes] --> CHUNK
+    CHUNK --> VECTOR[Optional pgvector / filtered semantic retrieval]
+    AGG --> EVID[Normalized authorized evidence]
+    FACT --> EVID
+    LOG --> EVID
+    VECTOR --> EVID
+    REVIEW --> ENGINE[Deterministic policy engine]
+    EVID --> ENGINE
+```
+
+SQL/code owns exact amounts; vectors never determine money or policy applicability. Semantic filters narrow candidates but do not replace access checks or company-approved effective-date rules. New connectors must satisfy the same evidence, freshness, isolation and evaluation contracts.
+
 Assign each customer one stable opaque UUID once and reuse it across cases. Enforce global uniqueness with a database UUID primary key, while tenant ownership and server-side access rules control every lookup; uniqueness does not confer access. Encode no PII in the UUID. Keep customer identity distinct from case, payment, refund-intent and attempt IDs. Maintain protected identity mappings separately, with transactional creation/lookup to avoid duplicate customer records during concurrent onboarding.
 
 Authorize tenant and role before any lookup, including cache reads. Resolve a customer UUID through a separately protected identity mapping service; UUIDs are pseudonymous identifiers, not anonymity or authorization. Parameterized SQL computes settled/refunded totals in integer minor units grouped by currency and provider transaction IDs. Never infer duplication from equal amounts alone. Filter logs by authorized identifiers and bounded time windows; collapse repeated events while retaining counts and original references. Retrieve versioned policy passages and source spans from notes. Notes cannot override provider facts or approved policies.
@@ -40,7 +73,9 @@ The deterministic pre-agent gate runs on trusted structured payment, ownership a
 
 Use a small model for intent classification and a stronger model for ambiguous synthesis. Compare routing against a single stronger-model baseline using identical held-out cases, safety constraints, latency and cost. Low-confidence classification escalates to stronger synthesis only within the approved privacy and capability envelope. Model/provider failure produces a deterministic partial-evidence response or human escalation; it never enables an unreviewed model or weaker action controls.
 
-Initial proposed caps: four investigation steps, eight total read calls, 30 seconds investigation wall time, 12,000 input tokens, 2,000 output tokens and USD 0.10 per case. These are tunable targets requiring provider measurement. Tool selection is allowlisted per workflow stage; the investigation agent has no payment write tool. Independent readers are ordinary parallel tasks, not separate agents.
+Initial proposed caps: four investigation steps, eight total read calls, 60 seconds complex investigation wall time followed by stop/escalation, 12,000 input tokens, 2,000 output tokens and USD 0.10 model cost per ordinary case (infrastructure separate). Ordinary brief target is <=15 seconds. These are unmeasured targets requiring validation. Tool selection is allowlisted per workflow stage; the investigation agent has no payment write tool. Independent readers are ordinary parallel tasks, not separate agents.
+
+The consolidated [policy/provider specification](policy-provider.md) defines company-approved policy applicability, simulator publication, restricted identities, second provider approval where available, explicit execution states and durable inbox/polling reconciliation. It governs lifecycle terminology; the original generic state descriptions are conceptual aliases.
 
 ## State and cache distinctions
 

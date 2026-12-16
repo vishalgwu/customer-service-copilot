@@ -31,10 +31,10 @@ flowchart TD
     I -->|New threshold or risk flag| J
     I --> V[Evidence validation and deterministic policy engine]
     V --> E[Escalate or grounded diagnosis]
-    V --> H[Exact-action human approval]
+    V --> H[Exact-action human approval / approved policy version]
     H --> G[Revalidate and action gateway]
-    G --> X[Payment API / simulated initially]
-    X --> Q[Reconcile ambiguous outcome]
+    G --> X[Payment API / second provider approval where supported]
+    X --> Q[Durable webhook inbox / polling reconciliation]
     Q --> T[Durable result and transactional audit outbox]
     T --> U[Append-only tamper-evident audit / proposed WORM anchor]
 ```
@@ -51,10 +51,15 @@ Customer UUID, case UUID, original payment ID, durable refund-intent UUID and at
 |---|---|
 | [Architecture and contracts](docs/architecture.md) | Boundaries, evidence schema, state, routing and decisions |
 | [Safety and reliability](docs/safety.md) | Refund protocol, failure matrix, privacy and threats |
+| [Policy and provider lifecycle](docs/policy-provider.md) | Company rules, policy simulator, dual approval and reconciliation |
 | [Evaluation and operations](docs/evaluation-operations.md) | Dataset, metrics, deployment, rollout and monitoring |
 | [Roadmap and demo](docs/roadmap-demo.md) | Implementation milestones and reviewable acceptance criteria |
 
 ## Scope and assumptions
+
+The source map explicitly covers SQL Server, trusted payment API records, bounded VM logs and versioned policy PDFs with extraction/OCR and page citations. Optional PostgreSQL pgvector is a proposed interpretation of the ambiguous “PJ vectors” reference for redacted semantic retrieval; it never determines amounts or executable policy applicability. Pilot one connector per source and one company's policy, then extend the reviewed contracts as needs emerge.
+
+Final blueprint adds company-approved executable policies distinct from the escalation threshold, a writes-disabled policy simulator with dual review/publication/rollback, provider-side approval where verified available, and explicit asynchronous refund states. Proposed targets: p95 intake acknowledgment <=1s, ordinary brief <=15s, complex investigation stops/escalates at 60s, provider submission acknowledgment/status response p95 <=5s under normal availability, excluding human wait and bank settlement. Ordinary model budget USD 0.10 excludes infrastructure. Provisional recommendation precision >=95% must be reported with recall, coverage and confidence intervals. These are unmeasured targets; zero observed safety failures in a defined suite is not a guarantee.
 
 Start with one tenant, one currency per action, one payment provider, and synthetic cases. Multi-tenant isolation remains mandatory in the design and test plan. Initial mode is read-only shadow, then human-approved copilot. Selective autonomy requires separately reviewed scope and evidence. Chargebacks, fraud adjudication, currency conversion and ambiguous customer identity escalate. Provider semantics, legal retention duties, traffic and business refund limits require stakeholder confirmation before implementation.
 
