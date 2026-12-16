@@ -2,6 +2,8 @@
 
 ## Evidence pipeline
 
+Assign each customer one stable opaque UUID once and reuse it across cases. Enforce global uniqueness with a database UUID primary key, while tenant ownership and server-side access rules control every lookup; uniqueness does not confer access. Encode no PII in the UUID. Keep customer identity distinct from case, payment, refund-intent and attempt IDs. Maintain protected identity mappings separately, with transactional creation/lookup to avoid duplicate customer records during concurrent onboarding.
+
 Authorize tenant and role before any lookup, including cache reads. Resolve a customer UUID through a separately protected identity mapping service; UUIDs are pseudonymous identifiers, not anonymity or authorization. Parameterized SQL computes settled/refunded totals in integer minor units grouped by currency and provider transaction IDs. Never infer duplication from equal amounts alone. Filter logs by authorized identifiers and bounded time windows; collapse repeated events while retaining counts and original references. Retrieve versioned policy passages and source spans from notes. Notes cannot override provider facts or approved policies.
 
 Normalize time zones to UTC while preserving original event time, ingestion time, source version and status vocabulary. Deduplicate by source event ID and stable transaction identity, not by textual similarity. Preserve conflicting records rather than silently selecting the newest. Apply source-specific freshness limits: proposed 60 seconds for action-critical payment status and 24 hours for reviewed policies, subject to business validation. Re-fetch payment status immediately before execution.
