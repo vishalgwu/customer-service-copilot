@@ -18,9 +18,11 @@ Implemented: original project documentation and architecture diagrams only. Plan
 1. Submit a synthetic complaint: charged twice, account says failed. Authenticate the operator and bind tenant/customer UUID.
 2. Retrieve all four sources in parallel. Provider shows two settled charges for one order; SQL exposes a stale failed projection; logs show a webhook processing failure; reviewed policy permits refund of the duplicate settlement. Show timestamps and source IDs.
 3. Explain the grounded diagnosis and show unresolved questions if any. Policy code calculates a USD 25 duplicate refund from settled/refunded balances.
+   Before invoking the agent, show trusted structured evidence resolving the stale account projection and the deterministic USD 50 gate passing the USD 25 candidate with clear ownership and no risk flags. If trusted payment status remains conflicting, route directly to humans with zero agent calls instead. Show the distinct customer/case/payment/refund-intent IDs without raw PII.
 4. Display the exact charge, amount, currency, policy version and evidence digest; obtain human approval.
 5. Submit to the simulated provider, which applies the refund and then times out. Display outcome_unknown, not failure or automatic success.
 6. Resume after a worker restart, reconcile by the original idempotency key, discover success, and finalize the ledger. A concurrent second case sees the existing refund and cannot issue another.
+   Display canonical amount/currency, retained reservation, action-state/outbox transaction and linked audit attempts. Explain the proposed external/WORM anchor and why a hash chain alone is not immutable.
 7. Replay the evidence with writes disabled. Repeat with stale provider evidence, equal legitimate purchases and an injected support note to demonstrate escalation and tool restrictions.
 
 Acceptance is an auditable trace and simulator ledger showing one intended refund, valid approval, cited evidence and no PII exposure. This script is a specification until implemented.

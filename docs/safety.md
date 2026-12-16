@@ -2,9 +2,13 @@
 
 ## Refund protocol
 
+Before investigation, a deterministic gate checks trusted structured requested/candidate amounts, ownership, payment status and risk flags. Proposed company-configurable USD 50 threshold: >5,000 minor units, unknown amount, disputed/unclear ownership, suspected fraud or conflicting payment status go directly to humans with no investigation agent invocation. Non-USD/FX ambiguity escalates pending explicit policy. Check cumulative related exposure to prevent splitting; later risk/threshold changes stop the agent and escalate. All MVP refunds, including those <=USD 50, require human approval. These controls are specifications, not implemented or validated behavior.
+
 The policy engine computes remaining refundable settled amount in integer minor units, checks tenant, role, policy limits, currency, settlement identity, existing refunds and evidence validity. It returns eligible, ineligible or insufficient evidence with reason codes. The model only explains that decision.
 
 Persist a refund intent before calling the provider. A stable idempotency key derives from tenant, settled charge and a persisted logical refund intent ID; retrying the same intent reuses its key. A unique business constraint and transactional lock/compare-and-swap prevent concurrent cases refunding the same eligible amount. Legitimate later partial refunds require distinct reviewed intents and an updated remaining-balance check.
+
+Distinguish tenant-scoped customer UUID (protected identity mapping), case UUID (investigation), original payment ID (provider settlement), durable refund-intent UUID (one logical action), and attempt/trace IDs (individual calls and diagnostics). Never use customer UUID plus amount as the action identity: equal amounts on different legitimate payments must remain distinct. Bind each intent to canonical validated tenant/payment, integer amount in minor units and currency; reject changed arguments under the same intent. Changed amounts or new keys must not bypass business-level duplicate checks. Persist intent and reservation before dispatch. Atomic reservations, unique business constraints and serialized balance updates enforce `refunded + reserved <= settled` per payment/currency; unknown outcomes retain reservations until reconciled. New partial-refund intents require fresh eligibility, cumulative exposure checks and exact approval.
 
 Approval binds approver identity, exact charge, amount, currency, destination, policy version, evidence digest and expiry. Any material change invalidates approval. The gateway rechecks authority, balance, freshness, policy, approval and intent state immediately before execution. Only the gateway holds write credentials. Approval is not blanket permission for future model-generated actions.
 
@@ -26,6 +30,17 @@ Persist provider operation IDs and transition through proposed, approved, execut
 | Model unavailable or over budget | Deadline / token and cost counters | Deterministic escalation with available evidence |
 | Worker crash | Durable checkpoint and lease | Resume safely; reconcile executing intent |
 | Approval expired or evidence changed | Digest and expiry validation | Require a new exact-action approval |
+| Threshold / ownership / fraud / status conflict | Trusted deterministic pre-agent gate | Human queue, zero agent invocations; stop later investigation on new risk |
+| Changed-amount retry / split request | Canonical intent args / cumulative exposure | Reject mutation; new intent cannot bypass duplicate or threshold controls |
+| Audit tampering / publication failure | Anchor verification / outbox lag | Alert, hold affected actions, recover from trusted ledger and reconcile |
+
+## Audit and crash recovery — planned infrastructure
+
+Use append-only, tamper-evident audit records with restricted write roles and versioned schemas/policies. Link tenant-scoped customer, case, payment, refund-intent and attempt/trace IDs; record actor/approver, exact approval digest, old/new states, sanitized canonical arguments including amount/currency, timestamps, result/error category, provider references and policy/prompt/model versions. Exclude raw PII, credentials and full payment details. Apply access auditing and reviewed retention/deletion controls.
+
+A hash chain detects changes only relative to a trusted reference; it is not immutable against an actor able to rewrite both history and hashes. Where real immutability is required, propose a protected external/WORM anchor with separate administration, verified retention and integrity checks. This infrastructure is not deployed. Reconcile retention/legal-hold requirements before storing immutable audit data.
+
+Commit action state, reservation and an audit/outbox event in one database transaction. A durable transactional outbox publisher retries delivery with stable event IDs and consumer deduplication so action transitions and audit publication do not silently diverge. Alert on publication lag and integrity failure. A crash before dispatch resumes the persisted intent; a crash after dispatch or before local acknowledgement enters reconciliation using the original provider key/refund status before retry. Never infer provider failure from missing local audit delivery. Replay recorded sanitized evidence and events with writes disabled and a simulated provider. Downstream provider semantics still bound guarantees; this is no universal exactly-once claim.
 
 Use bounded exponential backoff with jitter only for classified safe reads or provider-documented idempotent operations: proposed three attempts with 250 ms initial delay, 2 s maximum and a total deadline. Honor rate limits and Retry-After within the deadline. Enforce per-tenant quotas, bounded queues, timeouts and circuit breakers; half-open probes must be safe reads. Durable checkpoints allow partial results and resumable work without resetting action identity.
 

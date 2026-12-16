@@ -25,17 +25,25 @@ flowchart TD
     L --> N
     D --> N
     N --> R[PII minimization and bounded evidence context]
-    R --> I[One bounded investigation agent]
+    R --> F{Deterministic pre-agent gate}
+    F -->|Above USD 50 / unknown / ownership or risk flags| J[Human queue: no agent invocation]
+    F -->|USD 50 or less and eligible| I[One bounded investigation agent]
+    I -->|New threshold or risk flag| J
     I --> V[Evidence validation and deterministic policy engine]
     V --> E[Escalate or grounded diagnosis]
     V --> H[Exact-action human approval]
     H --> G[Revalidate and action gateway]
     G --> X[Payment API / simulated initially]
     X --> Q[Reconcile ambiguous outcome]
-    Q --> T[Durable result and audit trail]
+    Q --> T[Durable result and transactional audit outbox]
+    T --> U[Append-only tamper-evident audit / proposed WORM anchor]
 ```
 
 Readers run independently in parallel after access control. A fixed DAG guarantees required retrieval, validation, and approval steps. One investigation agent can choose an additional allowlisted read when evidence determines the next question. Unrestricted ReAct makes mandatory controls harder to guarantee; multiple agents add coordination, context duplication, latency, and cost without independent roles that justify them here.
+
+Before invoking the investigation agent, trusted structured payment, amount and ownership records feed a deterministic gate. The proposed company-configurable threshold is USD 50 (5,000 minor units): above it, unknown amounts, disputed/unclear ownership, suspected fraud or conflicting payment status go directly to a human queue without agent invocation. Non-USD/FX ambiguity also escalates until explicit policy exists. The gate checks trusted requested/candidate refund amounts and cumulative exposure to prevent splitting. Later risk or threshold changes stop the agent and escalate. **Every MVP refund still requires exact-action human approval.** This gate is planned, not implemented or validated.
+
+Customer UUID, case UUID, original payment ID, durable refund-intent UUID and attempt/trace IDs serve different purposes. A stable provider idempotency key follows the persisted refund intent across retries; it is never keyed solely on customer UUID plus amount. Canonical amount/currency arguments, atomic reservations and cumulative balance limits protect execution. See the [refund and audit protocol](docs/safety.md) for reconciliation and append-only audit guarantees and limitations.
 
 ## Read the design
 
