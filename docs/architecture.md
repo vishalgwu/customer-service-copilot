@@ -1,5 +1,7 @@
 # Architecture and typed contracts
 
+Implementation update: [CFPB ingestion](ingestion.md) provides a separate public research-data connector, Python CLI and local SQLite store. It does not authenticate customers or replace trusted payment evidence. The operational architecture below remains planned; VM integration is deferred.
+
 ## Evidence pipeline
 
 ### Source map and extensible pilot

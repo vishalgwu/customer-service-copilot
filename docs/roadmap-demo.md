@@ -2,7 +2,7 @@
 
 ## Current inventory
 
-Implemented: original project documentation and architecture diagrams only. Planned: all runtime code, tool servers, databases, UI, datasets, evaluators, containers, CI pipelines and deployment. No benchmarks or refund executions are claimed.
+Implemented: project documentation plus bounded CFPB metadata client, normalization, SQLite upserts/snapshot fallback, CLI and mocked connector tests. See [ingestion](ingestion.md). Planned: refund runtime, operational sources, tool servers, UI, refund dataset/evaluator, containers, CI and deployment. VM is deferred. No refund executions or product performance benchmarks are claimed.
 
 ## Milestones
 

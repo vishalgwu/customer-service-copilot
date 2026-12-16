@@ -2,7 +2,19 @@
 
 An evidence-first design for resolving payment complaints across disconnected operational systems.
 
-**Status: documentation and architecture plan. No application, integrations, evaluation results, or production deployment are implemented.** All numerical gates below are proposed targets, not measured achievements.
+**Status: first local CFPB metadata ingestion slice implemented; refund application remains planned.** No agents, payment actions, company policy execution, VM integration or production deployment exist. All product targets below remain proposed, not measured achievements.
+
+## Run the first slice
+
+Python 3.10+, standard library only; no accounts, credentials or paid services required. From this repository:
+
+```powershell
+python -m copilot fetch --limit 5
+python -m copilot status
+python -m unittest discover -s tests -v
+```
+
+The CLI stores minimized public metadata in ignored local SQLite and reports live/stale-cache/unavailable status. CFPB categories do not establish refund truth or customer identity. See [ingestion quickstart and verified fields](docs/ingestion.md). VM work is deferred.
 
 ## The case
 
@@ -51,6 +63,7 @@ Start with the [master plan and documentation index](docs/index.md) for the comp
 
 | Document | Purpose |
 |---|---|
+| [Implemented CFPB ingestion](docs/ingestion.md) | Runnable commands, actual API fields, retry/fallback and limitations |
 | [Architecture and contracts](docs/architecture.md) | Boundaries, evidence schema, state, routing and decisions |
 | [Safety and reliability](docs/safety.md) | Refund protocol, failure matrix, privacy and threats |
 | [Policy and provider lifecycle](docs/policy-provider.md) | Company rules, policy simulator, dual approval and reconciliation |

@@ -1,6 +1,6 @@
 # Customer Service Copilot: master plan
 
-**Current status: documentation only.** No application, connectors, datasets, policy simulator, evaluation results or deployment are implemented. Numerical thresholds, budgets and rollout gates are proposed, configurable and unmeasured.
+**Current status: local CFPB metadata ingestion implemented.** See [runnable ingestion slice](ingestion.md). Refund agents, operational connectors, policy simulator and deployment remain planned; VM is deferred. Synthetic mocked connector tests are implemented, not the refund golden dataset. Numerical product thresholds/budgets/gates remain proposed and unmeasured.
 
 ## Goal and scope
 

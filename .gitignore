@@ -6,3 +6,10 @@ raw-data/
 *.pdf
 __pycache__/
 work/
+runtime/
+*.sqlite3
+*.sqlite3-*
+*.db
+*.egg-info/
+build/
+dist/

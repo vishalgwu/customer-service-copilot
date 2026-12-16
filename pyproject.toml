@@ -1,0 +1,9 @@
+[project]
+name = "customer-service-copilot"
+version = "0.1.0"
+description = "Local CFPB metadata ingestion pilot"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+packages = ["copilot"]
