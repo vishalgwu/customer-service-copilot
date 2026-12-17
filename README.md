@@ -6,6 +6,8 @@ An evidence-first design for resolving payment complaints across disconnected op
 
 ## Run the first slice
 
+Next local slice: [genuine public policies/invoice data and deterministic decisions](docs/public-sources.md). Real incomplete GBP invoice evidence routes human; eligible USD routing is unit-tested only. No public source records are linked to customers or executable merchant policies.
+
 Python 3.10+, standard library only; no accounts, credentials or paid services required. From this repository:
 
 ```powershell

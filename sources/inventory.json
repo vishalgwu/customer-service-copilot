@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://www.apple.com/shop/help/returns_refund",
+    "page": "https://www.apple.com/shop/help/returns_refund",
+    "file": "apple-us-policy.html",
+    "max_bytes": 3000000,
+    "rights": "No redistribution permission established; local reference only, not executable rules",
+    "format": "HTML, not a publisher PDF",
+    "period": "current page as accessed; not a legal effective-date determination",
+    "source": "apple-policy",
+    "accessed_at": "2026-12-17T00:08:30.034689+00:00",
+    "sha256": "2ab693b808e0f5d5c5e7101619858d64adc4ea4f88dc4685bd9d6d31cda89be2",
+    "bytes": 225585,
+    "media_type": "text/html;charset=utf-8",
+    "raw_published": false
+  },
+  {
+    "url": "https://www.ikea.com/au/en/files/pdf/05/a5/05a5dcce/ikea-australia-return-exchange-and-cancellation-policy-2024-update.pdf",
+    "page": "https://www.ikea.com/au/en/files/pdf/05/a5/05a5dcce/ikea-australia-return-exchange-and-cancellation-policy-2024-update.pdf",
+    "file": "ikea-au-policy.pdf",
+    "max_bytes": 3000000,
+    "rights": "No redistribution permission established; local reference only, not executable rules",
+    "format": "publisher-issued PDF",
+    "period": "filename 2024-update; applicability unreviewed",
+    "source": "ikea-policy",
+    "accessed_at": "2026-12-17T04:24:25.628334+00:00",
+    "sha256": "357357dc675feb4571334357ef465fe6324dded79f04e2f02b8cbc473f9c8001",
+    "bytes": 127424,
+    "media_type": "application/pdf",
+    "raw_published": false
+  },
+  {
+    "url": "https://archive.ics.uci.edu/static/public/502/online%2Bretail%2Bii.zip",
+    "page": "https://archive.ics.uci.edu/dataset/502/online+retail+ii",
+    "file": "retail.zip",
+    "max_bytes": 50000000,
+    "rights": "CC BY 4.0; Chen, D. (2012), DOI 10.24432/C5CG6D; raw remains local",
+    "format": "zip/xlsx",
+    "period": "2009-12-01 through 2011-12-09; historical, not fresh",
+    "source": "retail",
+    "accessed_at": "2026-12-17T00:08:34.465268+00:00",
+    "sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
+    "bytes": 45622418,
+    "media_type": "",
+    "raw_published": false
+  }
+]
