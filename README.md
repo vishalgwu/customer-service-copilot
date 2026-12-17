@@ -8,6 +8,8 @@ An evidence-first design for resolving payment complaints across disconnected op
 
 Next local slice: [genuine public policies/invoice data and deterministic decisions](docs/public-sources.md). Real incomplete GBP invoice evidence routes human; eligible USD routing is unit-tested only. No public source records are linked to customers or executable merchant policies.
 
+[Run the human-queue report and review required real evidence](docs/data-readiness.md): `python -m copilot.sources queue --limit 5`.
+
 Python 3.10+, standard library only; no accounts, credentials or paid services required. From this repository:
 
 ```powershell

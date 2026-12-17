@@ -9,7 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 from urllib.request import urlopen
 
-from .decisions import DecisionStore, Evidence
+from .decisions import DecisionStore, Evidence, route
 from .ingest import now
 
 SOURCES = {
@@ -180,15 +180,62 @@ def import_retail(root: Path, db_path: Path, limit: int) -> dict:
         db.close()
 
 
+def queue_report(db_path: Path, limit: int = 5, source_row: str | None = None) -> dict:
+    """Read-only recomputation over bounded genuine invoice rows, not intent creation."""
+    from collections import Counter
+
+    if not 1 <= limit <= 100:
+        raise ValueError("limit_1_to_100")
+    db = sqlite3.connect(f"{db_path.resolve().as_uri()}?mode=ro", uri=True)
+    try:
+        rows = db.execute(
+            "SELECT payload FROM retail_rows WHERE (? IS NULL OR source_row=?) ORDER BY source_row LIMIT ?",
+            (source_row, source_row, limit),
+        ).fetchall()
+    finally:
+        db.close()
+    cases, blockers = [], Counter()
+    for (payload,) in rows:
+        raw = json.loads(payload)
+        evidence = Evidence(
+            tenant="public-research-not-a-customer-tenant",
+            payment_id="unverified-invoice:" + raw["invoice_reference"],
+            currency=raw["currency"],
+            source_version=raw["source_version"],
+        )
+        decision = route(evidence)
+        blockers.update(decision["reasons"])
+        cases.append(
+            dict(source_row=raw["source_row"], currency=raw["currency"], **decision)
+        )
+    return dict(
+        mode="read_only_routing_preview",
+        evaluated_rows=len(cases),
+        human_queue=sum(c["route"] == "human_queue" for c in cases),
+        investigation_eligible=sum(
+            c["route"] == "investigation_eligible" for c in cases
+        ),
+        blocker_counts=dict(blockers),
+        cases=cases,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("download", "import", "check", "audit"))
+    parser.add_argument(
+        "command", choices=("download", "import", "check", "audit", "queue")
+    )
+    parser.add_argument(
+        "--source-row", help="Exact imported source row, e.g. sheet1-row2"
+    )
     parser.add_argument("--source", choices=SOURCES, default="retail")
     parser.add_argument("--root", type=Path, default=Path("runtime/sources"))
     parser.add_argument("--db", type=Path, default=Path("runtime/retail.sqlite3"))
     parser.add_argument("--limit", type=int, default=5)
     args = parser.parse_args()
-    if args.command == "download":
+    if args.command == "queue":
+        result = queue_report(args.db, args.limit, args.source_row)
+    elif args.command == "download":
         result = download(args.source, args.root)
     elif args.command == "import":
         result = import_retail(args.root, args.db, args.limit)
