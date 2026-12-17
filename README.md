@@ -11,6 +11,8 @@ Python 3.10+, standard library only; no accounts, credentials or paid services r
 ```powershell
 python -m copilot fetch --limit 5
 python -m copilot status
+python -m copilot list --limit 2
+python -m copilot fetch --limit 5 --simulate-failure
 python -m unittest discover -s tests -v
 ```
 
