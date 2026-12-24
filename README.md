@@ -6,6 +6,8 @@ An evidence-first design for resolving payment complaints across disconnected op
 
 ## Run the first slice
 
+[Policy ingestion with page citations and missing-evidence report](docs/policy-ingestion.md): eight disabled draft candidates from the genuine five-page IKEA Australia PDF, for human review only.
+
 [Treasury aggregate refund statistics](docs/treasury-source.md): genuine five-row official API sample and separate read-only connector. Iowa CSV remains 403; Treasury totals are not merchant payment evidence.
 
 [Iowa source availability investigation](docs/iowa-availability.md): official reads returned HTTP 403; zero rows downloaded and no integrated Iowa connector claimed.
