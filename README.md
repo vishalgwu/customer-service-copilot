@@ -6,6 +6,8 @@ An evidence-first design for resolving payment complaints across disconnected op
 
 ## Run the first slice
 
+[Iowa source availability investigation](docs/iowa-availability.md): official reads returned HTTP 403; zero rows downloaded and no integrated Iowa connector claimed.
+
 [GET-only merchant payment reader](docs/payment-reader.md): implemented with conservative ownership checks; live verification blocked by missing restricted credentials. No provider writes or synthetic transactions.
 
 Next local slice: [genuine public policies/invoice data and deterministic decisions](docs/public-sources.md). Real incomplete GBP invoice evidence routes human; eligible USD routing is unit-tested only. No public source records are linked to customers or executable merchant policies.
