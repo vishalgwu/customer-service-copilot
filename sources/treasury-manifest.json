@@ -1,0 +1,10 @@
+{
+  "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/income_tax_refunds_issued?page%5Bsize%5D=5",
+  "retrieved_at": "2026-12-24T04:27:57.190886+00:00",
+  "sha256": "30f437ff61a57f9089e394a480043f20e1ec4597389abbce0c15ce6403d9ea12",
+  "rows": 5,
+  "unit": "USD millions rounded",
+  "license": "US Treasury public federal data; see official site policies",
+  "source_kind": "aggregate_statistics",
+  "complete_dataset": false
+}

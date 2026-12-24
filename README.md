@@ -6,6 +6,8 @@ An evidence-first design for resolving payment complaints across disconnected op
 
 ## Run the first slice
 
+[Treasury aggregate refund statistics](docs/treasury-source.md): genuine five-row official API sample and separate read-only connector. Iowa CSV remains 403; Treasury totals are not merchant payment evidence.
+
 [Iowa source availability investigation](docs/iowa-availability.md): official reads returned HTTP 403; zero rows downloaded and no integrated Iowa connector claimed.
 
 [GET-only merchant payment reader](docs/payment-reader.md): implemented with conservative ownership checks; live verification blocked by missing restricted credentials. No provider writes or synthetic transactions.
