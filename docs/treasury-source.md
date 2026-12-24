@@ -1,5 +1,7 @@
 # Genuine Treasury aggregate refund connector
 
+Latest-first update: `fetch` now explicitly sorts by `-record_date,src_line_nbr,tax_refund_type,tax_refund_type_desc`, following [Treasury sorting documentation](https://fiscaldata.treasury.gov/api-documentation/). Verified newest five-row sample spans **December 21–22, 2026**. The earlier October 2005 sample below is historical verification, not the current default. Records remain rounded USD millions. Raw sample/manifest are refreshed locally; older stored rows remain in the database.
+
 Iowa's official CSV route `https://data.iowa.gov/api/views/b37c-2vmj/rows.csv?accessType=DOWNLOAD` returned HTTP 403, independently of its JSON failures. No access-control bypass or replacement claim was made.
 
 The accessible alternative is the [U.S. Treasury Daily Treasury Statement: Income Tax Refunds Issued](https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/income-tax-refunds-issued/). The [official API](https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/income_tax_refunds_issued?page%5Bsize%5D=5) returned five genuine rows. Sample dates: October 3–5, 2005, because the unfiltered API starts historically; this is not a current-day sample. Treasury explains that figures are rounded to the nearest million. Data is public U.S. federal data; no separate CC0 grant is asserted. No credentials, paid services or money operations were used.
