@@ -62,7 +62,16 @@ def normalize(row):
 def fetch(limit):
     if type(limit) is not int or not 1 <= limit <= 100:
         raise ValueError("limit_1_to_100")
-    url = ENDPOINT + "?" + urlencode({"page[size]": limit, "sort": "-record_date,src_line_nbr,tax_refund_type,tax_refund_type_desc"})
+    url = (
+        ENDPOINT
+        + "?"
+        + urlencode(
+            {
+                "page[size]": limit,
+                "sort": "-record_date,src_line_nbr,tax_refund_type,tax_refund_type_desc",
+            }
+        )
+    )
     for attempt in range(3):
         delay = 0
         try:
@@ -164,7 +173,7 @@ def main():
                         [
                             json.loads(r[0])
                             for r in db.execute(
-                                "SELECT payload FROM aggregates ORDER BY identity LIMIT ?",
+                                "SELECT payload FROM aggregates ORDER BY json_extract(payload,'$.record_date') DESC, identity LIMIT ?",
                                 (args.limit,),
                             )
                         ],
