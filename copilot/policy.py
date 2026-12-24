@@ -70,7 +70,7 @@ def ingest(path: Path, manifest: dict) -> dict:
             match = re.search(re.escape(phrase), page, re.IGNORECASE)
             if not match:
                 continue
-            start, end = max(0, match.start() - 100), min(len(page), match.end() + 150)
+            start, end = 0, len(page)
             candidates.append(
                 dict(
                     id=f"p{number}-{kind}",
@@ -82,6 +82,8 @@ def ingest(path: Path, manifest: dict) -> dict:
                     interpretation=None,
                     review_status="draft",
                     applicability="unverified",
+                    context_pages=list(range(1, len(pages) + 1)),
+                    qualifier_review="Full document required: exclusions/statutory rights p1; restaurant exclusion and mattress exchange p2; delivery/collection/refund exceptions p3; identity/return evidence/cancellation p4; fabrication cancellation continuation p5",
                 )
             )
     package = dict(
@@ -95,7 +97,10 @@ def ingest(path: Path, manifest: dict) -> dict:
         publisher="IKEA" if "IKEA" in pages[0] else None,
         region="Australia" if any("Australia" in p for p in pages) else None,
         effective_date=None,
-        coverage="heuristic partial candidates; exclusions and exceptions require full-document review",
+        coverage="complete cited page context plus all-page continuation; candidate interpretations remain partial and unreviewed",
+        document_pages=[
+            dict(page=i, start=0, end=len(p), quote=p) for i, p in enumerate(pages, 1)
+        ],
         candidates=candidates,
     )
     validate(package, pages, manifest["sha256"])

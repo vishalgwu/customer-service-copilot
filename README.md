@@ -6,6 +6,8 @@ An evidence-first design for resolving payment complaints across disconnected op
 
 ## Run the first slice
 
+[Local read-only workspace](docs/workspace.md): `python -m copilot.workspace --port 8765`, then open http://127.0.0.1:8765. Full policy page context and separate real source records; no payment actions.
+
 [Policy ingestion with page citations and missing-evidence report](docs/policy-ingestion.md): eight disabled draft candidates from the genuine five-page IKEA Australia PDF, for human review only.
 
 [Treasury aggregate refund statistics](docs/treasury-source.md): genuine five-row official API sample and separate read-only connector. Iowa CSV remains 403; Treasury totals are not merchant payment evidence.
