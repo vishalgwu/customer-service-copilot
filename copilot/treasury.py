@@ -13,7 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from .ingest import now, retry_after
+from .ingest import now, retry_after, timestamp
 
 ENDPOINT = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/income_tax_refunds_issued"
 AMOUNTS = ("tax_refund_today_amt", "tax_refund_mtd_amt", "tax_refund_fytd_amt")
@@ -59,7 +59,7 @@ def normalize(row):
     return result
 
 
-def fetch(limit):
+def query_url(limit):
     if type(limit) is not int or not 1 <= limit <= 100:
         raise ValueError("limit_1_to_100")
     url = (
@@ -72,6 +72,11 @@ def fetch(limit):
             }
         )
     )
+    return url
+
+
+def fetch(limit):
+    url = query_url(limit)
     for attempt in range(3):
         delay = 0
         try:
@@ -82,7 +87,11 @@ def fetch(limit):
             if len(body) > 1_000_000:
                 raise ValueError("response_cap")
             data = json.loads(body)
-            if not isinstance(data.get("data"), list) or len(data["data"]) > limit:
+            if (
+                not isinstance(data, dict)
+                or not isinstance(data.get("data"), list)
+                or len(data["data"]) > limit
+            ):
                 raise ValueError("invalid_envelope")
             for key in AMOUNTS:
                 if data["meta"]["dataFormats"].get(key) != "$1,000,000":
@@ -100,12 +109,49 @@ def fetch(limit):
         time.sleep(max(delay, 0.25 * 2**attempt + random.random() * 0.1))
 
 
+def cached(root: Path, limit: int) -> dict:
+    """Only a complete validated bounded snapshot for this exact query/version."""
+    manifest = json.loads((root / "manifest.json").read_text())
+    if (
+        manifest.get("source_url") != query_url(limit)
+        or manifest.get("cache_version") != 1
+    ):
+        raise ValueError("cache_scope_mismatch")
+    timestamp(manifest.get("retrieved_at"), required=True)
+    path = root / "sample.json"
+    if path.stat().st_size > 1_000_000:
+        raise ValueError("cache_cap")
+    body = path.read_bytes()
+    if hashlib.sha256(body).hexdigest() != manifest.get("sha256"):
+        raise ValueError("cache_hash_mismatch")
+    data = json.loads(body)
+    if (
+        not isinstance(data["data"], list)
+        or len(data["data"]) != manifest["rows"]
+        or len(data["data"]) > limit
+    ):
+        raise ValueError("incomplete_cache")
+    for key in AMOUNTS:
+        if data["meta"]["dataFormats"].get(key) != "$1,000,000":
+            raise ValueError("cache_unit_mismatch")
+    records = [normalize(row) for row in data["data"]]
+    return dict(
+        manifest,
+        mode="stale_cache",
+        stale=True,
+        records=records,
+        merchant_gate_compatible=False,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("fetch", "inspect", "status", "schema"))
     parser.add_argument("--limit", type=int, default=5)
+    parser.add_argument("--simulate-failure", action="store_true")
+    parser.add_argument("--root", type=Path, default=Path("runtime/treasury"))
     args = parser.parse_args()
-    root = Path("runtime/treasury")
+    root = args.root
     root.mkdir(parents=True, exist_ok=True)
     try:
         if not 1 <= args.limit <= 100:
@@ -127,7 +173,15 @@ def main():
                 "CREATE TABLE IF NOT EXISTS aggregates(identity TEXT PRIMARY KEY,payload TEXT NOT NULL)"
             )
             if args.command == "fetch":
-                body, records, url = fetch(args.limit)
+                try:
+                    if args.simulate_failure:
+                        raise ValueError("simulated_failure")
+                    body, records, url = fetch(args.limit)
+                except (ValueError, KeyError, TypeError, InvalidOperation, OSError):
+                    fallback = cached(root, args.limit)
+                    fallback["simulated_failure"] = args.simulate_failure
+                    print(json.dumps(fallback, indent=2))
+                    return 0
                 with db:
                     for record in records:
                         identity = json.dumps(
@@ -164,6 +218,9 @@ def main():
                     license="US Treasury public federal data; see official site policies",
                     source_kind="aggregate_statistics",
                     complete_dataset=False,
+                    cache_version=1,
+                    mode="live",
+                    stale=False,
                 )
                 (root / "manifest.json").write_text(json.dumps(manifest, indent=2))
                 print(json.dumps(manifest, indent=2))

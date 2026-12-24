@@ -1,5 +1,23 @@
 # Genuine Treasury aggregate refund connector
 
+## Current demo and fallback
+
+Fresh live verification: report dates December 21–22, 2026, retrieved UTC December 24, 2026. December 22 Business Checks: today `1255`, MTD `5211`, FYTD `19673`; Business EFT: `113`, `9481`, `15891`; Individual Checks: `11`, `3391`, `9364`. All are **rounded USD millions**. Strings are validated via Decimal without float arithmetic, extra rounding or cents conversion. Literal `null` becomes null; missing required keys/types reject; finite negative source amounts remain negative rather than being silently clamped. Composite identities deduplicate identical rows, while revisions require review.
+
+```powershell
+python -m copilot.treasury fetch --limit 5
+python -m copilot.treasury inspect --limit 3
+python -m copilot.treasury fetch --limit 5 --simulate-failure
+python -m copilot.treasury fetch --limit 4 --simulate-failure
+python -m copilot.treasury fetch --root runtime/treasury-empty-demo --limit 5 --simulate-failure
+```
+
+First simulated command uses only the genuine cached five-row snapshot; it makes no network request. Output is explicitly `mode=stale_cache`, `stale=true`, with original retrieved time, report dates, hash and source URL. Last two commands demonstrate query mismatch/missing-cache unavailability (exit 2). Hash/schema/unit/row-count/version validation rejects corrupt or incomplete snapshots. Cache is one bounded query snapshot, not the full dataset; a changed query cannot reuse it. Older pre-version cache files require a successful live refresh. No stale aggregate can become merchant evidence. Earlier statements below about no fallback describe the initial implementation and are superseded by this section.
+
+Repeated latest fetch retains ten stored rows in this workspace: five historical plus five latest; repeat latest reads add zero duplicate rows. This is a local history count, not ten latest records. No timestamps are advanced by simulated fallback. CLI `status` is local storage status, not proof of API availability.
+
+Next Customer Care increment: ingest and review one company's actual policy into a structured draft with page/version citations and evidence-gap diagnostics. Keep publication behind policy-owner review. More aggregate statistics will not solve the missing merchant ownership/settlement mapping; authorized account access remains blocked. No generated transaction data is needed for that step.
+
 Latest-first update: `fetch` now explicitly sorts by `-record_date,src_line_nbr,tax_refund_type,tax_refund_type_desc`, following [Treasury sorting documentation](https://fiscaldata.treasury.gov/api-documentation/). Verified newest five-row sample spans **December 21–22, 2026**. The earlier October 2005 sample below is historical verification, not the current default. Records remain rounded USD millions. Raw sample/manifest are refreshed locally; older stored rows remain in the database.
 
 Iowa's official CSV route `https://data.iowa.gov/api/views/b37c-2vmj/rows.csv?accessType=DOWNLOAD` returned HTTP 403, independently of its JSON failures. No access-control bypass or replacement claim was made.
