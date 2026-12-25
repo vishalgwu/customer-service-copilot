@@ -4,6 +4,28 @@ from copilot.review import blockers, history_valid, template
 
 
 class ReviewTests(unittest.TestCase):
+    def test_real_enrichment_preserves_authority(self):
+        from pathlib import Path
+
+        from copilot.review import enrich_source, source
+
+        if not Path("runtime/policy/review.json").exists():
+            self.skipTest("actual source absent")
+        package, pages = source()
+        review = template(package)
+        enriched = enrich_source(review, package, pages)
+        self.assertEqual(enrich_source(enriched, package, pages), enriched)
+        self.assertEqual(enriched["scope"], review["scope"])
+        self.assertIsNone(enriched["reviewer_attribution"])
+        self.assertFalse(enriched["full_document_reviewed"])
+        self.assertFalse(enriched["executable"])
+        for item in enriched["exception_review"].values():
+            self.assertFalse(item["reviewed"])
+            self.assertIsNone(item["rationale"])
+        review["source_hash"] = "changed"
+        with self.assertRaises(ValueError):
+            enrich_source(review, package, pages)
+
     def test_empty_review_fails_closed(self):
         package = {"source_hash": "source", "candidates": []}
         review = template(package)

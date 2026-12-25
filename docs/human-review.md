@@ -1,5 +1,7 @@
 # Local human policy review — never executable
 
+Source enrichment: run `python -m copilot.review populate-source`. This idempotently adds source_scope descriptions for Australia, policy types, product conditions/exclusions and channels, with complete page citations/hash. Legal entity remains unverified. Evidence is attached alongside each exception review without changing human reviewed flags, rationale, adopted scope or dates. Source descriptions are NOT business adoption. All five pages accompany qualifiers: mattress exchange is distinct; delivery/collection, cancellation/custom-worktop and statutory-rights contexts remain necessary. History labels this source enrichment, not approval. Actual result remains draft with the original 20 authority/review blockers; source discovery alone cannot legitimately remove them.
+
 ```powershell
 python -m copilot.review template
 python -m copilot.review validate

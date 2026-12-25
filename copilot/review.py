@@ -167,6 +167,8 @@ def status():
         executable=False,
         source_effective_date=review.get("source_effective_date"),
         scope=review.get("scope"),
+        source_scope=review.get("source_scope", {}),
+        source_scope_authority="document_description_only_not_business_adoption",
         business_start=review.get("business_start"),
         business_end=review.get("business_end"),
         attribution_present=bool(review.get("reviewer_attribution")),
@@ -177,11 +179,74 @@ def status():
     )
 
 
+def enrich_source(review, package, pages):
+    """Populate only reproducible document observations, never human authority."""
+    if review.get("source_hash") != package["source_hash"]:
+        raise ValueError("source_changed_review_invalid")
+    findings = {}
+    specifications = {
+        "region": ("Australia", 3, "Australia"),
+        "policy_types": (
+            "returns/change-of-mind; mattress exchange; cancellations; refund mechanics",
+            1,
+            "Return, exchange and cancellation policy",
+        ),
+        "product_conditions": (
+            "unused or qualifying saleable-condition products; limitations and exclusions require review",
+            1,
+            "saleable condition",
+        ),
+        "channels": (
+            "Australian stores and collection; order cancellation via website/App/phone context",
+            3,
+            "Return options",
+        ),
+    }
+    for key, (summary, page, phrase) in specifications.items():
+        if phrase not in pages[page - 1]:
+            raise ValueError("source_assertion_not_found")
+        findings[key] = dict(
+            summary=summary,
+            origin="source_description",
+            verification="exact_page_context",
+            source_hash=package["source_hash"],
+            citations=[
+                dict(page=i, start=0, end=len(pages[i - 1]), quote=pages[i - 1])
+                for i in range(1, len(pages) + 1)
+            ],
+        )
+    findings["merchant_legal_entity"] = dict(
+        value=None, reason="branding_not_verified_legal_entity"
+    )
+    # Add source evidence alongside, without touching human rationale/flags/citations.
+    result = json.loads(json.dumps(review))
+    result["source_scope"] = findings
+    for rule in package["candidates"]:
+        result["exception_review"][rule["id"]]["source_evidence"] = dict(
+            origin="assistant_source_enrichment_not_human_review",
+            candidate_type=rule["rule_type"],
+            review_warning=rule.get("qualifier_review"),
+            citations=[
+                dict(page=i, start=0, end=len(pages[i - 1]), quote=pages[i - 1])
+                for i in range(1, len(pages) + 1)
+            ],
+            source_hash=package["source_hash"],
+        )
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "command",
-        choices=("template", "validate", "status", "request-changes", "mark-reviewed"),
+        choices=(
+            "template",
+            "validate",
+            "status",
+            "request-changes",
+            "mark-reviewed",
+            "populate-source",
+        ),
     )
     args = parser.parse_args()
     try:
@@ -190,6 +255,12 @@ def main():
             if PATH.exists():
                 raise ValueError("template_exists")
             save(template(package), "template_created")
+        elif args.command == "populate-source":
+            review = json.loads(PATH.read_text())
+            enriched = enrich_source(review, package, pages)
+            if enriched != review:
+                enriched["revision"] += 1
+                save(enriched, "source_enrichment_not_human_approval")
         elif args.command in ("request-changes", "mark-reviewed"):
             review = json.loads(PATH.read_text())
             if args.command == "mark-reviewed" and blockers(review, package, pages):
