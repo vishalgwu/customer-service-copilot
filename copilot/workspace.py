@@ -154,6 +154,7 @@ class Handler(BaseHTTPRequestHandler):
     def login_page(self):
         token = secrets.token_urlsafe(32)
         data = f'<h1>Local Customer Care login</h1><p>No default accounts. Local operator must provision an account.</p><form method="post" action="/login"><input type="hidden" name="csrf" value="{token}"><label>Username <input name="username" maxlength="80" autocomplete="username"></label><label>Password <input name="password" type="password" autocomplete="current-password"></label><button>Sign in</button></form>'.encode()
+        data += f'<form method="post" action="/logout"><input type="hidden" name="csrf" value="{token}"><button>Log out current session</button></form>'.encode()
         self.send_response(200)
         self.send_header(
             "Set-Cookie", f"csrf={token}; HttpOnly; SameSite=Strict; Path=/"
@@ -214,6 +215,7 @@ class Handler(BaseHTTPRequestHandler):
                 ).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html")
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 if self.command != "HEAD":
                     self.wfile.write(data)
