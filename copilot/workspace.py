@@ -47,6 +47,13 @@ def render(target):
             ROOT / "runtime/sources/ikea-au-policy.pdf", manifest["sha256"]
         )
         validate(package, pages, manifest["sha256"])
+        from .review import status as review_status
+
+        body += (
+            "<h2>Human review required — rules disabled</h2><pre>"
+            + html.escape(json.dumps(review_status(), indent=2))
+            + "</pre>"
+        )
         body += "<h2>Draft / disabled / applicability UNKNOWN / effective date UNKNOWN</h2><p>All page context is supplied to preserve exceptions and cross-page continuations; interpretations are not complete legal rules.</p>"
         for i, page in enumerate(pages, 1):
             body += f"<details><summary>Original extracted page {i} — full clauses and qualifiers</summary><p>{html.escape(page)}</p></details>"
