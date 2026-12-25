@@ -12,7 +12,14 @@ class ExportTests(unittest.TestCase):
             manifest = export(root)
             self.assertEqual(
                 set(manifest["files"]),
-                {"index.html", "cfpb.html", "uci.html", "treasury.html", "policy.html"},
+                {
+                    "index.html",
+                    "cfpb.html",
+                    "uci.html",
+                    "treasury.html",
+                    "policy.html",
+                    "investigations.html",
+                },
             )
             for path in root.glob("*.html"):
                 content = path.read_text(encoding="utf-8")

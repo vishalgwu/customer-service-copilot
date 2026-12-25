@@ -23,10 +23,11 @@ def export(destination=Path("work/public-site")):
         ("/preview/uci", "uci.html"),
         ("/preview/treasury", "treasury.html"),
         ("/preview/policy", "policy.html"),
+        ("/preview/investigations", "investigations.html"),
     ):
         content = render_preview(route)
         content = content.replace('<a href="/login">Private workspace login</a>', "")
-        for source in ("cfpb", "uci", "treasury", "policy"):
+        for source in ("cfpb", "uci", "treasury", "policy", "investigations"):
             content = content.replace("/preview/" + source, source + ".html")
         content = content.replace('href="/preview"', 'href="index.html"')
         content += """<footer><p>Static public evidence snapshot, not a live financial system. No login or private backend is deployed.</p><p>Sources: CFPB public complaint API; Chen,D. Online Retail II, UCI DOI10.24432/C5CG6D (CC BY4.0); U.S. Treasury Daily Treasury Statement (rounded USD millions). Policy: publisher reference only.</p><a href="https://github.com/vishalgwu/customer-service-copilot">Project source and limitations</a></footer>"""

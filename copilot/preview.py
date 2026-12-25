@@ -16,12 +16,41 @@ def render_preview(target):
         "/preview/uci",
         "/preview/treasury",
         "/preview/policy",
+        "/preview/investigations",
     ):
         raise ValueError("not_found")
     body = (
         STYLE
         + '<h1>Customer Care — public evidence preview</h1><p>No account required. Genuine public snapshots, not private customer cases. No financial actions.</p><nav><a href="/preview">Overview</a><a href="/preview/policy">Policy reference</a><a href="/login">Private workspace login</a></nav>'
     )
+    body += '<nav><a href="/preview/investigations">Real-source investigation briefs</a></nav>'
+    if url.path == "/preview/investigations":
+        from .investigation import OUT, saved
+
+        body += "<h2>Recorded deterministic public-source analyses</h2><p>No generated cases. Runs are created explicitly by CLI; viewing only reads verified stored results.</p>"
+        if not OUT.exists():
+            return body + "<p>No runs yet.</p>"
+        for path in sorted(OUT.glob("*.json"))[:20]:
+            try:
+                package = saved(path.stem)
+            except (ValueError, KeyError, OSError, TypeError):
+                continue
+            report = package["report"]
+            body += f'<section id="run-{report["run_id"]}"><h3>{esc(report["source"])} record {esc(report["record_reference"])}</h3><p>Created {esc(package["created_at"])} — {esc(report["status"])}</p><p>{esc(report["observation"])}</p>'
+            body += table(
+                ["Step", "Result"],
+                [(s["name"], s["result"]) for s in report["trajectory"]],
+            )
+            body += table(
+                ["Cited field", "Observed value", "Source"],
+                [(c["field"], c["value"], c["source_url"]) for c in report["claims"]],
+            )
+            body += (
+                "<p>Missing: "
+                + esc(", ".join(report["missing_evidence"]))
+                + "</p><p>Refund eligibility unknown/not applicable; no actions or agent. Policy reference not adopted.</p></section>"
+            )
+        return body
     if url.path == "/preview/policy":
         return (
             body
