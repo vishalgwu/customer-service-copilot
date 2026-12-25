@@ -35,11 +35,21 @@ def records(source):
 
 def render(target):
     url = urlsplit(target)
+    from .views import STYLE, quality_view, source_view
+
+    if url.path.startswith("/source/"):
+        return (
+            STYLE
+            + "<h1>Customer Care — read-only sources</h1>"
+            + source_view(url.path, url.query)
+        )
     if url.path not in ("/", "/policy", "/quality"):
         raise ValueError("not_found")
     body = '<h1>Customer Service Copilot — read-only review</h1><p>Local prototype; no enterprise authentication. No payment actions. Presence is not verification.</p><nav><a href="/">Sources</a> | <a href="/policy">Policy review</a></nav>'
     body += '<nav><a href="/quality">Evidence quality</a></nav>'
+    body = STYLE + body
     if url.path == "/quality":
+        return body + quality_view()
         from .quality import report
 
         body += (

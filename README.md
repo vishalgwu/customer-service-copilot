@@ -6,6 +6,8 @@ An evidence-first design for resolving payment complaints across disconnected op
 
 ## Run the first slice
 
+[Readable dashboard and source drilldowns](docs/source-explorer.md): `/quality`, `/source/cfpb`, `/source/uci`, `/source/treasury`; bounded lists/details with real provenance and explicit evidence limitations.
+
 [Evidence-quality dashboard](docs/quality-dashboard.md): `/quality` shows actual source ages, missing fields, available attempt history and policy citation links without triggering ingestion.
 
 [Human policy review workflow](docs/human-review.md): local template, citation/scope/date blockers and self-attributed history; rules remain disabled even after local review.
