@@ -93,6 +93,7 @@ def report():
                     (ROOT / "runtime/treasury/manifest.json").read_text()
                 )
                 timestamps = [manifest["retrieved_at"]]
+                manifest_status = "successful_fetch_manifest_not_each_historical_row"
             except (ValueError, KeyError, OSError):
                 timestamps = []
                 manifest_status = "missing_or_invalid"
@@ -135,8 +136,12 @@ def report():
                     }
                     for f in fields
                 },
-                merchant_ownership="unsupported_not_verified",
-                policy_applicability="unknown",
+                merchant_ownership="not_applicable_aggregate"
+                if source == "treasury"
+                else "unsupported_not_verified",
+                policy_applicability="not_applicable_aggregate"
+                if source == "treasury"
+                else "unknown",
                 historical_by_design=source == "uci",
             )
         )
