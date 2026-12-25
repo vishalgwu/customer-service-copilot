@@ -41,7 +41,7 @@ def validate(package: dict, pages: list[str], source_hash: str) -> None:
         or package.get("executable") is not False
     ):
         raise ValueError("draft_source_binding_invalid")
-    for rule in package["candidates"]:
+    for rule in package["candidates"] + package.get("document_pages", []):
         page, start, end = rule["page"], rule["start"], rule["end"]
         if type(page) is not int or not 1 <= page <= len(pages):
             raise ValueError("citation_page_invalid")
