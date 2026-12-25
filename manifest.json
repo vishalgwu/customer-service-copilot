@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-25T17:57:57.491466+00:00",
+  "exported_at": "2026-12-25T17:59:46.373055+00:00",
   "kind": "public_static_snapshot_not_live",
   "files": {
     "index.html": "97c6159318a82ce35a3a0beaa086e89abd456f9b396ff6a4312f2c00638dd6bb",
@@ -7,6 +7,6 @@
     "uci.html": "c5ebaeeb6aaa7eb9dc06b6b84e4ac0be215c6f86a53e4b899277d283e05b9e82",
     "treasury.html": "afe1946978b127e153770a2988a7dd666c8e625bb4c274fecb97b2d13f15c3a4",
     "policy.html": "9bfa2002d389461a04e50d09c8fe17303cde93bd85a107840cef6000c41991f0",
-    "investigations.html": "312dd3ce5c1922bd0eba8fb905b2be5c859d88adf71d3c24e361ed5c7050db07"
+    "investigations.html": "3e144666c391a24ffd1cb7e5f86c06ac12869312a5f14989727308065cd30d51"
   }
 }
