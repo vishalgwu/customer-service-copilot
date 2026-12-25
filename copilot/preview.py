@@ -36,6 +36,18 @@ def render_preview(target):
             except (ValueError, KeyError, OSError, TypeError):
                 continue
             report = package["report"]
+            body += "<p>Recorded-input replay verified during page export/render: exact report equality (observations, gaps and steps). Not a new source fetch or live financial verification.</p>"
+            body += table(
+                ["Run ID", "Engine", "Input hash", "Report hash"],
+                [
+                    (
+                        report["run_id"],
+                        report["engine_version"],
+                        report["input_hash"],
+                        package["report_hash"],
+                    )
+                ],
+            )
             body += f'<section id="run-{report["run_id"]}"><h3>{esc(report["source"])} record {esc(report["record_reference"])}</h3><p>Created {esc(package["created_at"])} — {esc(report["status"])}</p><p>{esc(report["observation"])}</p>'
             body += table(
                 ["Step", "Result"],
@@ -50,6 +62,7 @@ def render_preview(target):
                 + esc(", ".join(report["missing_evidence"]))
                 + "</p><p>Refund eligibility unknown/not applicable; no actions or agent. Policy reference not adopted.</p></section>"
             )
+            body += "<p>Field citations refer to the recorded source snapshot; fetched_at is local ingestion provenance, not a publisher fact. Requested refund amount remains unknown; USD50 gate not passed. Source endpoint URLs identify origin, not proof the current remote response still matches this historical snapshot.</p>"
         return body
     if url.path == "/preview/policy":
         return (

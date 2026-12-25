@@ -1,5 +1,7 @@
 # Deterministic read-only public investigation foundation
 
+Live brief now displays verified recorded-input replay equality, engine version, input/report hashes and run IDs. This check occurs when the static page is exported, not on a public live backend. Source-field citations refer to recorded snapshots; fetched_at is local provenance. Replay is deterministic output comparison, not source freshness, merchant verification or eligibility. Existing genuine CFPB35643349 and UCI sheet1-row2 reruns retained identical run IDs and reports.
+
 ```powershell
 python -m copilot.investigation list --source cfpb
 python -m copilot.investigation run --source cfpb --record 35643349
