@@ -223,6 +223,9 @@ def main():
                     stale=False,
                 )
                 (root / "manifest.json").write_text(json.dumps(manifest, indent=2))
+                from .quality import journal
+
+                journal("treasury", "live")
                 print(json.dumps(manifest, indent=2))
             elif args.command == "inspect":
                 print(
@@ -251,6 +254,10 @@ def main():
         finally:
             db.close()
     except (ValueError, KeyError, TypeError, InvalidOperation, OSError):
+        if args.command == "fetch" and not args.simulate_failure:
+            from .quality import journal
+
+            journal("treasury", "unavailable")
         print(
             json.dumps(
                 {"mode": "unavailable", "reason": "source_or_schema_validation_failed"}

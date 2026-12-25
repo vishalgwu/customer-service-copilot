@@ -35,9 +35,34 @@ def records(source):
 
 def render(target):
     url = urlsplit(target)
-    if url.path not in ("/", "/policy"):
+    if url.path not in ("/", "/policy", "/quality"):
         raise ValueError("not_found")
     body = '<h1>Customer Service Copilot — read-only review</h1><p>Local prototype; no enterprise authentication. No payment actions. Presence is not verification.</p><nav><a href="/">Sources</a> | <a href="/policy">Policy review</a></nav>'
+    body += '<nav><a href="/quality">Evidence quality</a></nav>'
+    if url.path == "/quality":
+        from .quality import report
+
+        body += (
+            "<h2>Evidence quality — observations, not eligibility</h2><pre>"
+            + html.escape(json.dumps(report(), indent=2))
+            + "</pre>"
+        )
+        try:
+            from .review import status as review_status
+
+            review = review_status()
+            body += (
+                "<h2>Policy citation validation / review</h2><pre>"
+                + html.escape(json.dumps(review, indent=2))
+                + "</pre>"
+            )
+            for page in range(1, 6):
+                body += (
+                    f'<a href="/policy#page-{page}">Verified policy page {page}</a> '
+                )
+        except (ValueError, KeyError, OSError, TypeError):
+            body += "<p>Policy citations broken or unverified; review UNKNOWN.</p>"
+        return body
     if url.path == "/policy":
         manifest = json.loads(
             (ROOT / "runtime/sources/ikea-policy.manifest.json").read_text()
@@ -56,7 +81,13 @@ def render(target):
         )
         body += "<h2>Draft / disabled / applicability UNKNOWN / effective date UNKNOWN</h2><p>All page context is supplied to preserve exceptions and cross-page continuations; interpretations are not complete legal rules.</p>"
         for i, page in enumerate(pages, 1):
-            body += f"<details><summary>Original extracted page {i} — full clauses and qualifiers</summary><p>{html.escape(page)}</p></details>"
+            body += (
+                "<details id="
+                + '"page-'
+                + str(i)
+                + '">'
+                + f"<summary>Original extracted page {i} — full clauses and qualifiers</summary><p>{html.escape(page)}</p></details>"
+            )
         for rule in package["candidates"]:
             body += (
                 "<p>"
