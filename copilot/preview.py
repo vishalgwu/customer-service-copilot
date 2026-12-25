@@ -3,7 +3,7 @@
 import json
 from urllib.parse import urlsplit
 
-from .views import STYLE, table
+from .views import STYLE, esc, table
 
 
 def render_preview(target):
@@ -25,7 +25,11 @@ def render_preview(target):
     if url.path == "/preview/policy":
         return (
             body
-            + '<h2>IKEA Australia policy reference</h2><p>Draft reference, not adopted business policy. Page 1 discusses conditional returns and proof; page 2 concerns mattress exchange; pages 3–4 cover refund method and return evidence. Human authority and applicability remain unverified.</p><a href="https://www.ikea.com/au/en/files/pdf/05/a5/05a5dcce/ikea-australia-return-exchange-and-cancellation-policy-2024-update.pdf">Original publisher PDF</a>'
+            + "<h2>IKEA Australia policy reference</h2><p>Publisher PDF URL returned HTTP 404 during the latest audit. Links identify historical page references, not currently available source access. Genuine local PDF is not republished.</p><p>Draft reference, not adopted business policy. Page 1 discusses conditional returns and proof; page 2 concerns mattress exchange; pages 3–4 cover refund method and return evidence. Human authority and applicability remain unverified.</p>"
+            + " ".join(
+                f'<a href="https://www.ikea.com/au/en/files/pdf/05/a5/05a5dcce/ikea-australia-return-exchange-and-cancellation-policy-2024-update.pdf#page={i}">Publisher page {i}</a>'
+                for i in range(1, 6)
+            )
         )
     specs = {
         "cfpb": (
@@ -76,5 +80,36 @@ def render_preview(target):
             }[source]
             + "</p>"
         )
-        body += table(fields, [[r.get(k) for k in fields] for r in rows]) + "</section>"
+        retrievals = sorted(
+            {r["fetched_at"] for r in rows if isinstance(r.get("fetched_at"), str)}
+        )
+        if source == "treasury":
+            try:
+                provenance = json.loads(
+                    (ROOT / "runtime/treasury/manifest.json").read_text()
+                )
+                retrievals = [provenance["retrieved_at"]]
+            except (ValueError, KeyError, OSError):
+                retrievals = []
+        body += (
+            "<p>Last successful retrieval: "
+            + esc(retrievals[-1] if retrievals else None)
+            + "; snapshot only, not live status. Treasury timestamp describes the latest fetch, not each historical row.</p>"
+        )
+        links = {
+            "cfpb": "https://cfpb.github.io/api/ccdb/fields.html",
+            "uci": "https://archive.ics.uci.edu/dataset/502/online+retail+ii",
+            "treasury": "https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/income-tax-refunds-issued/",
+        }
+        body += f'<p><a href="{links[source]}">Official source and field definitions</a></p>'
+        body += table(fields, [[r.get(k) for k in fields] for r in rows])
+        body += (
+            "<h3>Evidence limitations</h3><p>"
+            + (
+                "Customer ownership and merchant refund eligibility: not applicable to aggregate statistics."
+                if source == "treasury"
+                else "Authenticated payer ownership, settled payment, requested refund amount, prior refunds and risk clearance: unavailable. No refund eligibility inferred. Publisher policy applicability unknown."
+            )
+            + "</p></section>"
+        )
     return body
