@@ -1,11 +1,12 @@
 {
-  "exported_at": "2026-12-25T06:53:28.795000+00:00",
+  "exported_at": "2026-12-25T17:57:57.491466+00:00",
   "kind": "public_static_snapshot_not_live",
   "files": {
-    "index.html": "9181d1d8a39b9ebe5acc3240a5b5d161c13bbb07cc911d800705d3eb52da6b4e",
-    "cfpb.html": "9274b7a5af8d06ea06e4862ae07592cbe900d057d781edb79688af1e5b85cc10",
-    "uci.html": "2dddb2a40eaa13f7a4a59a1932ac6679fb31428d79b32cfc3e72af57a8f46721",
-    "treasury.html": "5624d3bd7ed3368a6f98f56ccc126a8b8f9e59f66c6bc231a879183ae6ae9e2d",
-    "policy.html": "275a674299bb8b5f9f3e726bfcc277deacbf3f4c46ec4b468ee70736b0b83612"
+    "index.html": "97c6159318a82ce35a3a0beaa086e89abd456f9b396ff6a4312f2c00638dd6bb",
+    "cfpb.html": "e2d18d3d97116762c74d207b85e5542c2e91990cc425be8b4353b098cbe722e8",
+    "uci.html": "c5ebaeeb6aaa7eb9dc06b6b84e4ac0be215c6f86a53e4b899277d283e05b9e82",
+    "treasury.html": "afe1946978b127e153770a2988a7dd666c8e625bb4c274fecb97b2d13f15c3a4",
+    "policy.html": "9bfa2002d389461a04e50d09c8fe17303cde93bd85a107840cef6000c41991f0",
+    "investigations.html": "312dd3ce5c1922bd0eba8fb905b2be5c859d88adf71d3c24e361ed5c7050db07"
   }
 }
