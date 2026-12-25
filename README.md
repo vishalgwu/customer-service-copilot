@@ -6,6 +6,8 @@ An evidence-first design for resolving payment complaints across disconnected op
 
 ## Run the first slice
 
+[Local authenticated dataset access](docs/local-auth.md) now gates HTTP workspace routes. No default users/tenants/grants; provision real identities locally before viewing data.
+
 [Readable dashboard and source drilldowns](docs/source-explorer.md): `/quality`, `/source/cfpb`, `/source/uci`, `/source/treasury`; bounded lists/details with real provenance and explicit evidence limitations.
 
 [Evidence-quality dashboard](docs/quality-dashboard.md): `/quality` shows actual source ages, missing fields, available attempt history and policy citation links without triggering ingestion.

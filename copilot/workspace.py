@@ -3,7 +3,10 @@
 import argparse
 import html
 import json
+import secrets
 import sqlite3
+import time
+from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -131,7 +134,92 @@ def render(target):
 
 
 class Handler(BaseHTTPRequestHandler):
+    attempts = {}
+
+    def registry(self):
+        from .auth import Registry
+
+        return Registry()
+
+    def token(self):
+        try:
+            cookie = SimpleCookie(self.headers.get("Cookie", ""))
+            return cookie["session"].value if "session" in cookie else ""
+        except Exception:
+            return ""
+
+    def host_ok(self):
+        return self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
+
+    def login_page(self):
+        token = secrets.token_urlsafe(32)
+        data = f'<h1>Local Customer Care login</h1><p>No default accounts. Local operator must provision an account.</p><form method="post" action="/login"><input type="hidden" name="csrf" value="{token}"><label>Username <input name="username" maxlength="80" autocomplete="username"></label><label>Password <input name="password" type="password" autocomplete="current-password"></label><button>Sign in</button></form>'.encode()
+        self.send_response(200)
+        self.send_header(
+            "Set-Cookie", f"csrf={token}; HttpOnly; SameSite=Strict; Path=/"
+        )
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
     def do_GET(self):
+        if not self.host_ok():
+            self.send_error(403)
+            return
+        path = urlsplit(self.path).path
+        if path == "/login":
+            self.login_page()
+            return
+        registry = self.registry()
+        try:
+            tenant = registry.identity(self.token())
+            grants = registry.allowed(tenant) if tenant else set()
+        finally:
+            registry.db.close()
+        if not tenant:
+            self.send_response(303)
+            self.send_header("Location", "/login")
+            self.end_headers()
+            return
+        query = parse_qs(urlsplit(self.path).query)
+        if set(query) - {"page", "source", "row"}:
+            self.send_error(404)
+            return
+        requested = (
+            path.split("/")[2]
+            if path.startswith("/source/")
+            else (query.get("source", [None])[0] if path == "/" else None)
+        )
+        required = (
+            {requested}
+            if requested
+            else (
+                {"policy"}
+                if path == "/policy"
+                else {"cfpb", "uci", "treasury", "policy"}
+            )
+        )
+        if not required.issubset(grants):
+            if path in ("/", "/quality"):
+                data = (
+                    "<h1>Assigned datasets</h1>"
+                    + "".join(
+                        f'<p><a href="/source/{s}">{s}</a></p>'
+                        for s in sorted(grants)
+                        if s in SOURCES
+                    )
+                    + "<p>Unassigned datasets denied. Full dashboard requires explicit grants to all displayed datasets and policy.</p>"
+                ).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(data)
+            else:
+                self.send_error(404)
+            return
         try:
             content = render(self.path)
             status = 200
@@ -143,9 +231,11 @@ class Handler(BaseHTTPRequestHandler):
         data = (
             '<!doctype html><meta charset="utf-8"><title>Read-only Copilot</title>'
             + content
+            + '<p>Local authenticated session. <a href="/login">Login/session controls</a></p>'
         ).encode()
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
         self.send_header(
             "Content-Security-Policy",
             "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
@@ -160,7 +250,65 @@ class Handler(BaseHTTPRequestHandler):
     def denied(self):
         self.send_error(405, "Read-only")
 
-    do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = denied
+    def do_POST(self):
+        if self.path not in ("/login", "/logout"):
+            self.denied()
+            return
+        if (
+            not self.host_ok()
+            or self.headers.get("Origin")
+            != f"http://127.0.0.1:{self.server.server_port}"
+        ):
+            self.send_error(403)
+            return
+        if self.path not in ("/login", "/logout"):
+            self.denied()
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 1 <= size <= 4096:
+                raise ValueError()
+            values = parse_qs(self.rfile.read(size).decode(), strict_parsing=True)
+            cookies = SimpleCookie(self.headers.get("Cookie", ""))
+            csrf = cookies["csrf"].value
+            if not secrets.compare_digest(csrf, values.get("csrf", [""])[0]):
+                raise ValueError()
+        except (ValueError, KeyError, UnicodeError):
+            self.send_error(403)
+            return
+        registry = self.registry()
+        try:
+            if self.path == "/logout":
+                registry.revoke(self.token())
+                token = ""
+            else:
+                key = self.client_address[0]
+                attempts = [
+                    t for t in self.attempts.get(key, []) if time.time() - t < 300
+                ]
+                if len(attempts) >= 5:
+                    self.send_error(429)
+                    return
+                attempts.append(time.time())
+                self.attempts[key] = attempts
+                token = registry.login(
+                    values.get("username", [""])[0], values.get("password", [""])[0]
+                )
+                if not token:
+                    self.send_error(401, "Login failed")
+                    return
+                registry.revoke(self.token())
+        finally:
+            registry.db.close()
+        self.send_response(303)
+        self.send_header(
+            "Set-Cookie",
+            f"session={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={3600 if token else 0}",
+        )
+        self.send_header("Location", "/" if token else "/login")
+        self.end_headers()
+
+    do_PUT = do_PATCH = do_DELETE = do_OPTIONS = denied
 
     def log_message(self, *args):
         pass
@@ -171,6 +319,12 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     print(f"http://127.0.0.1:{args.port} — stop with Ctrl+C", flush=True)
+    from .auth import Registry
+
+    registry = Registry()
+    registry.db.execute("DELETE FROM sessions")
+    registry.db.commit()
+    registry.db.close()
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()
 
 

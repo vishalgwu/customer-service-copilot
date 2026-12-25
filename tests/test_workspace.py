@@ -33,8 +33,10 @@ class WorkspaceTests(unittest.TestCase):
         try:
             with opener.open(url, timeout=5) as response:
                 self.assertEqual(response.status, 200)
-                self.assertIn(b"UNKNOWN", response.read())
-            with opener.open(Request(url, method="HEAD"), timeout=5) as response:
+                self.assertIn(b"login", response.read())
+            with opener.open(
+                Request(url + "login", method="HEAD"), timeout=5
+            ) as response:
                 self.assertEqual(response.read(), b"")
             for method in ("POST", "PUT", "PATCH", "DELETE"):
                 with self.assertRaises(HTTPError) as error:
