@@ -169,6 +169,9 @@ def run(source, identifier):
         temp = path.with_suffix(".tmp")
         temp.write_text(json.dumps(package, indent=2))
         temp.replace(path)
+    from .checkpoints import resume
+
+    resume(report)
     return report
 
 
@@ -189,7 +192,9 @@ def saved(run_id):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("list", "run", "show", "replay"))
+    parser.add_argument(
+        "command", choices=("list", "run", "show", "replay", "resume", "status")
+    )
     parser.add_argument("--source", choices=FIELDS, default="cfpb")
     parser.add_argument("--record")
     parser.add_argument("--run-id")
@@ -204,6 +209,14 @@ def main():
             }
         elif args.command == "run":
             result = run(args.source, args.record)
+        elif args.command in ("resume", "status"):
+            from .checkpoints import resume, status
+
+            result = (
+                resume(saved(args.run_id)["report"])
+                if args.command == "resume"
+                else status(args.run_id)
+            )
         else:
             result = saved(args.run_id)
         print(json.dumps(result, indent=2))

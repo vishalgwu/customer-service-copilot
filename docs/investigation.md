@@ -1,5 +1,13 @@
 # Deterministic read-only public investigation foundation
 
+## Durable resume
+
+`run` now atomically records seven evidence-gathering checkpoints. `python -m copilot.investigation resume --run-id YOUR_RUN_ID` reuses hash-verified outcomes; `status` shows states and attempt timestamps. Recorded public evidence, grain validation and brief succeed; ownership connector and merchant evidence are unavailable, request amount unknown, applicable policy blocked. These are capability/input assessments, NOT invented provider failures. No merchant request is made. Current implementation does not retry unavailable credentials or wait for approval; there is no transient network gatherer here, so no retry loop. Existing read connectors retain their separate bounded retries.
+
+SQLite BEGIN IMMEDIATE serializes resumes. A crash during the transaction rolls back incomplete checkpoint work while preserving previous committed evidence. There is no claim of per-network-operation running recovery because no network dispatch occurs in this layer. Resume never changes attempts or timestamps on reused steps. Changed snapshots create different content-addressed runs; old snapshots are historical, never refreshed financial evidence. Engine semantics are version-bound; policy is a fixed unadopted reference, not an executable reviewed version. A later authorized policy/gatherer integration must introduce a new engine/versioned input contract.
+
+Seven checkpoints with three succeeded does not mean financial completion. Missing request, unavailable authorized source, blocked review and unsupported aggregate grain are distinct. CLI creation writes only public run/checkpoint artifacts; preview reads sanitized outcomes. Private tenant cases remain unimplemented. Hash integrity is not immutable storage or authenticated audit.
+
 Live brief now displays verified recorded-input replay equality, engine version, input/report hashes and run IDs. This check occurs when the static page is exported, not on a public live backend. Source-field citations refer to recorded snapshots; fetched_at is local provenance. Replay is deterministic output comparison, not source freshness, merchant verification or eligibility. Existing genuine CFPB35643349 and UCI sheet1-row2 reruns retained identical run IDs and reports.
 
 ```powershell

@@ -36,6 +36,17 @@ def render_preview(target):
             except (ValueError, KeyError, OSError, TypeError):
                 continue
             report = package["report"]
+            from .checkpoints import status as checkpoint_status
+
+            checkpoint = checkpoint_status(report["run_id"])
+            body += "<h3>Durable evidence gathering — recorded outcomes</h3>"
+            body += table(
+                ["Gatherer", "State", "Outcome", "Attempts", "Recorded at"],
+                [
+                    (s["step"], s["state"], s["outcome"], s["attempts"], s["at"])
+                    for s in checkpoint["steps"]
+                ],
+            )
             body += "<p>Recorded-input replay verified during page export/render: exact report equality (observations, gaps and steps). Not a new source fetch or live financial verification.</p>"
             body += table(
                 ["Run ID", "Engine", "Input hash", "Report hash"],
