@@ -155,6 +155,7 @@ class Handler(BaseHTTPRequestHandler):
         token = secrets.token_urlsafe(32)
         data = f'<h1>Local Customer Care login</h1><p>No default accounts. Local operator must provision an account.</p><form method="post" action="/login"><input type="hidden" name="csrf" value="{token}"><label>Username <input name="username" maxlength="80" autocomplete="username"></label><label>Password <input name="password" type="password" autocomplete="current-password"></label><button>Sign in</button></form>'.encode()
         data += f'<form method="post" action="/logout"><input type="hidden" name="csrf" value="{token}"><button>Log out current session</button></form>'.encode()
+        data += b'<h2><a href="/preview">Explore public evidence — no sign-in</a></h2>'
         self.send_response(200)
         self.send_header(
             "Set-Cookie", f"csrf={token}; HttpOnly; SameSite=Strict; Path=/"
@@ -170,6 +171,18 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(403)
             return
         path = urlsplit(self.path).path
+        if path.startswith('/preview'):
+            from .preview import render_preview
+            try:
+                payload=render_preview(self.path).encode(); code=200
+            except (ValueError,KeyError,OSError,sqlite3.Error): payload=b'Public source unavailable'; code=404
+            self.send_response(code)
+            self.send_header('Content-Type','text/html; charset=utf-8')
+            self.send_header('Cache-Control','no-store')
+            self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'")
+            self.end_headers()
+            if self.command!='HEAD': self.wfile.write(payload)
+            return
         if path == "/login":
             self.login_page()
             return

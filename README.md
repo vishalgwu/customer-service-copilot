@@ -6,6 +6,8 @@ An evidence-first design for resolving payment complaints across disconnected op
 
 ## Run the first slice
 
+**Hiring-manager review without credentials:** launch `python -m copilot.workspace --port 8767`, open http://127.0.0.1:8767/preview. [Public preview and access lifecycle](docs/reviewer-preview.md). Private tenant routes still require real locally provisioned accounts and grants.
+
 [Local authenticated dataset access](docs/local-auth.md) now gates HTTP workspace routes. No default users/tenants/grants; provision real identities locally before viewing data.
 
 [Readable dashboard and source drilldowns](docs/source-explorer.md): `/quality`, `/source/cfpb`, `/source/uci`, `/source/treasury`; bounded lists/details with real provenance and explicit evidence limitations.
