@@ -206,6 +206,55 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         query = parse_qs(urlsplit(self.path).query)
+        if path == "/investigations" or path.startswith("/investigations/"):
+            from .private_runs import PrivateRuns
+            from .views import STYLE, table
+
+            private_registry = self.registry()
+            try:
+                if query:
+                    raise ValueError("not_found")
+                identifier = (
+                    path.split("/")[2] if path.startswith("/investigations/") else None
+                )
+                rows = PrivateRuns().read(private_registry, self.token(), identifier)
+                content = (
+                    STYLE
+                    + "<h1>Private tenant investigations</h1><p>Authenticated dataset analysis, not verified merchant ownership. No payment actions.</p>"
+                )
+                for row in rows:
+                    content += f'<section><h2><a href="/investigations/{html.escape(row["id"], quote=True)}">Private run {html.escape(row["id"])}</a></h2>'
+                    content += table(
+                        ["Source", "Created", "Status"],
+                        [(row["source"], row["created_at"], row["report"]["status"])],
+                    )
+                    if identifier:
+                        content += table(
+                            ["Field", "Observed"],
+                            [(c["field"], c["value"]) for c in row["report"]["claims"]],
+                        )
+                        content += (
+                            "<p>Missing: "
+                            + html.escape(", ".join(row["report"]["missing_evidence"]))
+                            + "</p>"
+                        )
+                    content += "</section>"
+                if not rows:
+                    content += (
+                        "<p>No authorized private runs. No public-run fallback.</p>"
+                    )
+                data = content.encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(data)
+            except (ValueError, KeyError, OSError, sqlite3.Error):
+                self.send_error(404)
+            finally:
+                private_registry.db.close()
+            return
         if set(query) - {"page", "source", "row"}:
             self.send_error(404)
             return

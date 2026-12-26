@@ -6,6 +6,8 @@ An evidence-first design for resolving payment complaints across disconnected op
 
 ## Run the first slice
 
+[Tenant-owned private investigations](docs/private-investigations.md): authenticated CLI create/list/show/replay, private read-only UI, fresh grant checks and storage isolated from public export.
+
 [Read-only investigation workflow](docs/investigation.md): real public source IDs, deterministic five-step briefs, field citations, missing evidence and hash-bound replay. No invented customer cases or refund actions.
 
 **[Open the public reviewer preview — no login](https://vishalgwu.github.io/customer-service-copilot/)**. Hosted static genuine-data snapshot; private tenant app and review records are not deployed.
