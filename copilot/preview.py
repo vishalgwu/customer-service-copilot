@@ -36,6 +36,25 @@ def render_preview(target):
             except (ValueError, KeyError, OSError, TypeError):
                 continue
             report = package["report"]
+            from .revalidation import history
+
+            revisions = history(report["run_id"])
+            if revisions:
+                body += "<h3>Versioned revalidation history</h3>"
+                body += table(
+                    ["Revision", "Reason", "Recorded at", "Parent hash"],
+                    [
+                        (r["revision"], r["reason"], r["at"], r["parent_hash"])
+                        for r in revisions
+                    ],
+                )
+                body += table(
+                    ["Checkpoint", "Current state", "Reattempts"],
+                    [
+                        (k, v["state"], v["attempts"])
+                        for k, v in revisions[-1]["steps"].items()
+                    ],
+                )
             from .checkpoints import status as checkpoint_status
 
             checkpoint = checkpoint_status(report["run_id"])

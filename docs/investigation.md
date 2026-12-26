@@ -1,5 +1,20 @@
 # Deterministic read-only public investigation foundation
 
+## Explicit versioned invalidation and reattempt
+
+```powershell
+python -m copilot.investigation invalidate --run-id YOUR_RUN_ID --checkpoint recorded_public_evidence
+python -m copilot.investigation reattempt --run-id YOUR_RUN_ID --checkpoint recorded_public_evidence --request-id YOUR_UNIQUE_REQUEST_ID
+python -m copilot.investigation reattempt --run-id YOUR_RUN_ID --checkpoint source_grain --request-id YOUR_SECOND_REQUEST_ID
+python -m copilot.investigation reattempt --run-id YOUR_RUN_ID --checkpoint public_brief --request-id YOUR_THIRD_REQUEST_ID
+python -m copilot.investigation history --run-id YOUR_RUN_ID
+python -m copilot.investigation resume --run-id YOUR_RUN_ID
+```
+
+Revisions are append-only application records in a serialized SQLite transaction, content-hashed with parent lineage and collector/schema/engine/input versions. Database owner can rewrite them; not immutable. Explicit source-evidence invalidation propagates to grain and brief only, preserving unrelated outcomes. Resume reports invalidated steps requiring explicit reattempt rather than silently reusing them. Three reattempts per checkpoint across the run's revision lineage, one-second cooldown, no sleeping/network loop; request IDs deduplicate repeated requests. Policy review and request inputs cannot be retried as network steps. Capability rechecks remain unavailable; provider_request_made=false. This layer reads local genuine snapshots only; existing external readers retain their own bounded retry rules.
+
+Changed current snapshot rejects reattempt and requires a new content-addressed run; old replay remains historical. There is no automatic source refresh. Crash within transaction rolls back; no external side effect or persisted running state exists to reconcile. Collector-version mismatch/corrupt hashes fail closed. Revision history is separate from unchanged semantic report replay, not a claim that a newer revision has new financial evidence. Manual invalidation is explicitly operator-requested, never described as a real outage or external source change.
+
 ## Durable resume
 
 `run` now atomically records seven evidence-gathering checkpoints. `python -m copilot.investigation resume --run-id YOUR_RUN_ID` reuses hash-verified outcomes; `status` shows states and attempt timestamps. Recorded public evidence, grain validation and brief succeed; ownership connector and merchant evidence are unavailable, request amount unknown, applicable policy blocked. These are capability/input assessments, NOT invented provider failures. No merchant request is made. Current implementation does not retry unavailable credentials or wait for approval; there is no transient network gatherer here, so no retry loop. Existing read connectors retain their separate bounded retries.

@@ -193,11 +193,24 @@ def saved(run_id):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "command", choices=("list", "run", "show", "replay", "resume", "status")
+        "command",
+        choices=(
+            "list",
+            "run",
+            "show",
+            "replay",
+            "resume",
+            "status",
+            "invalidate",
+            "reattempt",
+            "history",
+        ),
     )
     parser.add_argument("--source", choices=FIELDS, default="cfpb")
     parser.add_argument("--record")
     parser.add_argument("--run-id")
+    parser.add_argument("--checkpoint")
+    parser.add_argument("--request-id")
     args = parser.parse_args()
     try:
         if args.command == "list":
@@ -209,6 +222,14 @@ def main():
             }
         elif args.command == "run":
             result = run(args.source, args.record)
+        elif args.command in ("invalidate", "reattempt", "history"):
+            from .revalidation import change, history
+
+            result = (
+                history(args.run_id)
+                if args.command == "history"
+                else change(args.run_id, args.checkpoint, args.command, args.request_id)
+            )
         elif args.command in ("resume", "status"):
             from .checkpoints import resume, status
 

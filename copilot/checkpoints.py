@@ -68,6 +68,27 @@ def outcomes(report):
 def resume(report, path=PATH):
     from .investigation import digest
 
+    if path == PATH:
+        from .revalidation import history
+
+        revisions = history(report["run_id"])
+        if revisions:
+            current = revisions[-1]
+            return dict(
+                run_id=report["run_id"],
+                revision=current["revision"],
+                reused_steps=sum(
+                    s["state"] != "invalidated" for s in current["steps"].values()
+                ),
+                invalidated_steps=[
+                    k
+                    for k, v in current["steps"].items()
+                    if v["state"] == "invalidated"
+                ],
+                status="explicit_reattempt_required",
+                financial_writes=False,
+            )
+
     db = connect(path)
     reused = 0
     try:
